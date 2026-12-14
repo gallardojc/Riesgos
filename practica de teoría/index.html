@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Risk Management – Banco de preguntas</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#ffffff; --ink:#1d2433; --muted:#5b6477; --line:#e3e6ec;
+    --accent:#1f4e79; --accent-soft:#e8f0f8; --ok:#1e7a46; --ok-soft:#e6f4ec;
+    --bad:#b3261e; --bad-soft:#fbeaea; --warn:#8a5a00;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#12151b; --card:#1b2029; --ink:#e7eaf0; --muted:#a2abbd; --line:#2c3340;
+      --accent:#7fb2e5; --accent-soft:#1f2a38; --ok:#5cc98b; --ok-soft:#173226;
+      --bad:#ef7b74; --bad-soft:#3a1d1c; --warn:#e5b45c; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+  .wrap{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+  header h1{font-size:1.6rem;margin:0 0 4px}
+  header p{margin:0;color:var(--muted)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin-top:18px}
+  h2{font-size:1.1rem;margin:0 0 12px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+  label.chk{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+  label.chk input{margin-top:4px}
+  label.chk small{display:block;color:var(--muted)}
+  .row{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:14px}
+  select{font:inherit;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+  button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 16px}
+  button.primary{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600}
+  @media (prefers-color-scheme: dark){ button.primary{color:#0e1520} }
+  button:disabled{opacity:.5;cursor:not-allowed}
+  .linkbtn{background:none;border:none;color:var(--accent);padding:0;text-decoration:underline}
+  .bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden}
+  .bar>div{height:100%;background:var(--accent);width:0;transition:width .25s}
+  .meta{display:flex;justify-content:space-between;color:var(--muted);font-size:.9rem;margin:10px 0 6px;gap:8px;flex-wrap:wrap}
+  .tag{display:inline-block;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:2px 10px;font-size:.8rem;font-weight:600}
+  .prompt{font-size:1.1rem;font-weight:600;margin:12px 0 14px;white-space:pre-line}
+  .opt{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px;border-radius:10px}
+  .opt:hover:not(:disabled){border-color:var(--accent)}
+  .opt.ok{background:var(--ok-soft);border-color:var(--ok)}
+  .opt.bad{background:var(--bad-soft);border-color:var(--bad)}
+  .opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+  .fb{margin-top:14px;padding:14px;border-radius:10px;border:1px solid var(--line)}
+  .fb.ok{background:var(--ok-soft);border-color:var(--ok)}
+  .fb.bad{background:var(--bad-soft);border-color:var(--bad)}
+  .fb b{display:block;margin-bottom:4px}
+  .src{color:var(--muted);font-size:.85rem;margin-top:6px}
+  .nav{display:flex;justify-content:space-between;margin-top:16px;gap:8px}
+  .score{font-size:2.4rem;font-weight:700;margin:4px 0}
+  table{width:100%;border-collapse:collapse;font-size:.95rem}
+  td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left}
+  .rev{border-top:1px solid var(--line);padding:12px 0}
+  .rev .q{font-weight:600;white-space:pre-line}
+  .rev .a{margin-top:4px}
+  details{margin-top:14px}
+  summary{cursor:pointer;color:var(--accent)}
+  .muted{color:var(--muted)}
+  .hidden{display:none}
+  footer{margin-top:28px;color:var(--muted);font-size:.85rem;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Risk Management · Banco de preguntas</h1>
+    <p>Repaso por sesiones del sílabo: tipos de riesgo, regulación, psicología, beta y CAPM, VaR, crédito y liquidez, Monte Carlo.</p>
+  </header>
+
+  <!-- CONFIGURACIÓN -->
+  <section id="setup" class="card">
+    <h2>1. ¿Qué temas quieres practicar?</h2>
+    <div class="grid" id="topics"></div>
+    <div class="row">
+      <button class="linkbtn" id="all">Marcar todo</button>
+      <button class="linkbtn" id="none">Desmarcar todo</button>
+    </div>
+    <h2 style="margin-top:20px">2. Opciones</h2>
+    <div class="row">
+      <label>Preguntas:
+        <select id="count">
+          <option value="10">10</option><option value="20" selected>20</option>
+          <option value="30">30</option><option value="50">50</option><option value="999">Todas</option>
+        </select>
+      </label>
+      <label>Modo:
+        <select id="mode">
+          <option value="practice">Práctica (respuesta al instante)</option>
+          <option value="exam">Examen (resultados al final)</option>
+        </select>
+      </label>
+    </div>
+    <p class="muted" id="avail"></p>
+    <div class="row"><button class="primary" id="start">Empezar</button></div>
+    <details>
+      <summary>Tabla rápida de la distribución normal (valores z de una cola)</summary>
+      <table style="margin-top:8px">
+        <tr><th>Confianza</th><th>α (cola)</th><th>z</th></tr>
+        <tr><td>90%</td><td>10%</td><td>1,282</td></tr>
+        <tr><td>95%</td><td>5%</td><td>1,645</td></tr>
+        <tr><td>97,5%</td><td>2,5%</td><td>1,960</td></tr>
+        <tr><td>99%</td><td>1%</td><td>2,326</td></tr>
+        <tr><td>99,5%</td><td>0,5%</td><td>2,576</td></tr>
+      </table>
+    </details>
+    <p class="muted" id="best"></p>
+  </section>
+
+  <!-- PREGUNTA -->
+  <section id="quiz" class="card hidden">
+    <div class="bar"><div id="prog"></div></div>
+    <div class="meta"><span id="counter"></span><span id="tag" class="tag"></span></div>
+    <div class="prompt" id="prompt"></div>
+    <div id="opts"></div>
+    <div id="feedback"></div>
+    <div class="nav">
+      <button id="quit">Terminar</button>
+      <button class="primary" id="next" disabled>Siguiente</button>
+    </div>
+  </section>
+
+  <!-- RESULTADOS -->
+  <section id="results" class="card hidden">
+    <h2>Resultado</h2>
+    <div class="score" id="score"></div>
+    <p class="muted" id="scoreTxt"></p>
+    <table id="bySession"></table>
+    <div class="row">
+      <button class="primary" id="again">Nuevo intento</button>
+      <button id="retryWrong">Repetir solo las incorrectas</button>
+    </div>
+    <h2 style="margin-top:22px">Revisión</h2>
+    <div id="review"></div>
+  </section>
+
+  <footer>
+    Basado en el sílabo de Risk Management (UDA), las presentaciones de clase, Hull – <i>Risk Management and Financial Institutions</i> (4ª ed.)
+    y Alonso &amp; Berggrun – <i>Introducción al análisis de riesgo financiero</i> (3ª ed.). Material de estudio, no oficial.
+  </footer>
+</div>
+
+<script>
+/* =====================================================================
+   1. TEMAS (siguen el sílabo)
+   ===================================================================== */
+const TOPICS = {
+  s1: {name: "Sesión 1 · Panorama y tipos de riesgo", desc: "Mercado, crédito, liquidez, operativo, sistémico, crisis"},
+  s2: {name: "Sesión 2 · Regulación y gobierno", desc: "Basilea III, IFRS 9, Dodd-Frank, ERM, ESG"},
+  s3: {name: "Sesión 3 · Diversificación y psicología", desc: "Markowitz, Sharpe, sesgos, mercados eficientes"},
+  s4: {name: "Sesión 4 · Beta y CAPM", desc: "Beta, SML, alfa, Treynor, Fama-French"},
+  s5: {name: "Sesión 5 · Value at Risk", desc: "Paramétrico, histórico, ES, backtesting, Basilea"},
+  s6: {name: "Sesión 6 · Crédito, liquidez y operativo", desc: "PD, LGD, EAD, provisiones, LCR"},
+  s7: {name: "Sesión 7 · Monte Carlo y model risk", desc: "Simulación, bootstrap, riesgo de modelo"},
+  num: {name: "Ejercicios numéricos", desc: "Datos aleatorios en cada intento"}
+};
+
+/* =====================================================================
+   2. PREGUNTAS CONCEPTUALES
+   La primera opción de cada lista es la correcta (se mezclan al mostrar).
+   ===================================================================== */
+const Q = [
+/* ---------- SESIÓN 1 ---------- */
+{s:"s1", q:"Según el enfoque de la clase, ¿cuál es la mejor definición de riesgo?",
+ o:["Incertidumbre que puede afectar los objetivos de la organización, para bien o para mal","La probabilidad de perder dinero","Cualquier evento negativo que ya ocurrió","La volatilidad de las acciones de la empresa"],
+ e:"El riesgo es exposición frente a objetivos (liquidez, rentabilidad, reputación, continuidad, cumplimiento), no solo la posibilidad de pérdida. Gestionarlo es decidir qué incertidumbre aceptar.", f:"Sesión 1 – Concepto de riesgo"},
+{s:"s1", q:"¿Qué diferencia hay entre riesgo e incertidumbre profunda?",
+ o:["En el riesgo se pueden estimar probabilidades con datos o modelos; en la incertidumbre profunda no se conocen bien los eventos ni sus probabilidades","Son sinónimos","La incertidumbre siempre es menor que el riesgo","El riesgo solo aplica a bancos y la incertidumbre a empresas"],
+ e:"Ejemplos de riesgo: incumplimiento histórico de una cartera o volatilidad de una acción. De incertidumbre profunda: un shock geopolítico o un cambio regulatorio inesperado. Por eso las métricas se combinan con juicio experto y escenarios.", f:"Sesión 1 – Riesgo medible vs incertidumbre"},
+{s:"s1", q:"Una empresa tiene bonos de largo plazo y las tasas de interés suben. Nadie ha incumplido, pero el valor de los bonos cae. ¿Qué riesgo es?",
+ o:["Riesgo de mercado","Riesgo de crédito","Riesgo operativo","Riesgo de liquidez de fondeo"],
+ e:"El riesgo de mercado aparece cuando el valor cambia por movimientos de variables de mercado (tasas, tipo de cambio, precios), aunque nadie incumpla.", f:"Sesión 1 – Tipos de riesgo"},
+{s:"s1", q:"La pérdida esperada por riesgo de crédito se calcula como:",
+ o:["Exposición al incumplimiento × Probabilidad de default × Severidad de la pérdida (EAD × PD × LGD)","PD × tasa libre de riesgo","Exposición × beta","Monto del préstamo × tasa de interés"],
+ e:"La pérdida esperada depende de cuánto está expuesto (EAD), de la probabilidad de que no paguen (PD) y de qué porcentaje se pierde si no pagan (LGD).", f:"Sesión 1 – Riesgo de crédito; Hull cap. 19"},
+{s:"s1", q:"Un banco tiene activos suficientes, pero sus depositantes retiran fondos masivamente y no tiene efectivo para pagar hoy. ¿Qué tipo de liquidez está fallando?",
+ o:["Liquidez de fondeo","Liquidez de mercado","Liquidez contable","Ninguna; es riesgo de crédito"],
+ e:"Liquidez de fondeo: no dispongo del efectivo para obligaciones que vencen. Liquidez de mercado: quiero vender un activo y no encuentro comprador sin un descuento grande. Ser solvente no garantiza poder pagar hoy.", f:"Sesión 1 – Riesgo de liquidez"},
+{s:"s1", q:"Quiero vender bonos en un mercado estresado y solo encuentro compradores con un descuento muy grande. ¿Qué riesgo es?",
+ o:["Liquidez de mercado","Liquidez de fondeo","Riesgo operativo","Riesgo sistémico"],
+ e:"Es liquidez de mercado (o de producto): una transacción no puede hacerse a precios de mercado por falta de profundidad.", f:"Sesión 1; Alonso & Berggrun cap. 1"},
+{s:"s1", q:"Un ataque de ransomware deja sin servicio el sistema de pagos de un banco durante horas pico. ¿Qué riesgo se materializa primero?",
+ o:["Riesgo operativo (tecnología)","Riesgo de mercado","Riesgo de crédito","Riesgo de tasa de interés"],
+ e:"El riesgo operativo viene de personas, procesos, tecnología y eventos externos. Después puede provocar pérdidas, reclamos, multas y daño reputacional.", f:"Sesión 1 – Riesgo operacional"},
+{s:"s1", q:"¿Qué caracteriza al riesgo sistémico?",
+ o:["La pérdida de una entidad se propaga a otras por exposiciones compartidas, ventas forzadas y pérdida de confianza","Afecta solo a una empresa en particular","Es el riesgo de errores en los sistemas informáticos","Se elimina diversificando el portafolio"],
+ e:"El riesgo sistémico es contagio: la red de conexiones convierte problemas individuales en colectivos. Métricas típicas: CoVaR y stress testing.", f:"Sesión 1 – Riesgo sistémico"},
+{s:"s1", q:"En el caso de Silicon Valley Bank (2023), ¿cuál fue la combinación de vulnerabilidades?",
+ o:["Depósitos concentrados y no asegurados invertidos en bonos de largo plazo, que perdieron valor cuando subieron las tasas","Préstamos hipotecarios subprime con mala calificación","Un fraude interno de un operador","Exposición a derivados de petróleo"],
+ e:"Crecimiento + concentración de clientes (tecnología) + riesgo de tasa (activos largos) + liquidez débil + gobernanza. Los retiros coordinados por redes sociales y banca móvil aceleraron la corrida.", f:"Sesión 1 – Caso SVB"},
+{s:"s1", q:"¿Qué lección deja el caso Credit Suisse (2023)?",
+ o:["La reputación y la confianza también son riesgos financieros: su deterioro provocó salidas de fondos y riesgo de liquidez","Que un banco con suficientes activos nunca puede quebrar","Que el riesgo de mercado es el único relevante para bancos grandes","Que los bancos suizos no están sujetos a Basilea"],
+ e:"Escándalos y errores de gestión deterioraron la confianza; eso se tradujo en salidas de fondos, presión de liquidez y la adquisición por UBS.", f:"Sesión 1 – Caso Credit Suisse"},
+{s:"s1", q:"¿Cuál es la lección central de la crisis de 2008 sobre diversificación?",
+ o:["La aparente diversificación escondía una correlación masiva: en crisis agudas las correlaciones tienden a 1","La diversificación elimina todo el riesgo","Los productos complejos reducen el riesgo sistémico","El riesgo de crédito no puede convertirse en riesgo de mercado"],
+ e:"En 2008 el riesgo de crédito (hipotecas subprime) se transformó en riesgo de mercado, de liquidez y sistémico. Activos que parecían independientes cayeron juntos.", f:"Sesión 1 – Crisis 2008; Hull cap. 6"},
+{s:"s1", q:"En el caso LTCM, ¿cuál fue la secuencia de riesgos?",
+ o:["Shock de mercado → pérdida de valor → llamadas de margen (liquidez) → incumplimiento (crédito)","Fraude interno → multa regulatoria → quiebra","Riesgo de crédito → riesgo operativo → riesgo de mercado","Ciberataque → pérdida de datos → demandas"],
+ e:"Un movimiento atípico de tasas destruyó valor; los acreedores pidieron margen; el fondo no tuvo efectivo y terminó en liquidación forzada. Los modelos fallaron al ignorar las colas pesadas.", f:"Sesión 1 – Fronteras difusas (LTCM)"},
+{s:"s1", q:"El colapso de Barings Bank (Nick Leeson, 1995) es un ejemplo clásico de:",
+ o:["Riesgo operativo: un operador ocultó pérdidas burlando los controles internos","Riesgo sistémico por contagio interbancario","Riesgo de liquidez por corrida digital","Riesgo de crédito por hipotecas"],
+ e:"Leeson acumuló posiciones ocultas (~USD 1,3 mil millones en pérdidas) por fallas de controles entre front y back office.", f:"Sesión 1 – Costo del error humano"},
+{s:"s1", q:"En la matriz de diagnóstico de riesgos, ¿qué métricas corresponden al riesgo de liquidez?",
+ o:["LCR y NSFR","PD, LGD y EAD","KRI y LDA","CoVaR y stress testing"],
+ e:"Mercado → VaR; crédito → PD, LGD, EAD; liquidez → LCR, NSFR; operativo → KRI, LDA; sistémico → CoVaR, stress testing.", f:"Sesión 1 – Matriz de diagnóstico"},
+{s:"s1", q:"¿Cuáles son las respuestas clásicas ante un riesgo identificado?",
+ o:["Evitar, reducir, transferir o aceptar","Ignorar, posponer o delegar","Medir, publicar o auditar","Solo transferir mediante seguros"],
+ e:"Es el paso 5 del ciclo de gestión (contexto → identificar → analizar → priorizar → responder → monitorear).", f:"Sesión 1 – Ciclo de gestión de riesgos"},
+{s:"s1", q:"¿Qué diferencia hay entre riesgo inherente y riesgo residual?",
+ o:["El inherente existe antes de aplicar controles; el residual es el que queda después de los controles","El inherente es interno y el residual externo","El residual siempre es mayor que el inherente","Son lo mismo con distinto nombre"],
+ e:"Priorizar riesgos implica comparar el inherente con el residual para saber si los controles están funcionando.", f:"Sesión 1 – Priorizar"},
+{s:"s1", q:"¿Cuál es una limitación de la matriz probabilidad × impacto?",
+ o:["Un evento raro puede tener impacto catastrófico y los riesgos correlacionados no deberían evaluarse aislados","No permite priorizar riesgos","Solo sirve para riesgo de mercado","Exige conocer la distribución exacta de pérdidas"],
+ e:"La matriz ayuda a priorizar, pero no reemplaza el juicio: hay que agregar velocidad, persistencia, contagio y definir responsable, acción y fecha.", f:"Sesión 1 – Matriz de riesgos"},
+{s:"s1", q:"¿Qué es un KRI (Key Risk Indicator)?",
+ o:["Un indicador con umbral, frecuencia y responsable que alerta sobre el aumento de un riesgo","Una medida de rentabilidad del portafolio","Un tipo de seguro de crédito","El rendimiento exigido por el CAPM"],
+ e:"Ejemplos: % de ventas concentrado en los 3 principales clientes, días de caja disponible, pagos críticos vencidos.", f:"Sesión 1 – Señales tempranas"},
+{s:"s1", q:"Para Ecuador, ¿por qué la dolarización es relevante en la gestión de riesgos?",
+ o:["Es un ancla macroeconómica, pero limita la capacidad de respuesta ante shocks de liquidez","Elimina el riesgo de liquidez del sistema","Hace que el riesgo de tipo de cambio sea el principal riesgo de los bancos","Permite emitir moneda ante una corrida bancaria"],
+ e:"Sin moneda propia no hay emisión para responder a shocks; por eso el FMI identificó la liquidez sistémica como vulnerabilidad importante (FSSA 2023).", f:"Sesión 1 – Contexto regional"},
+{s:"s1", q:"¿Qué distingue al enfoque ERM (Enterprise Risk Management)?",
+ o:["Gestión integral y coordinada de todos los riesgos de la empresa, en lugar de manejarlos en silos","Enfocarse solo en el cumplimiento normativo","Gestionar únicamente el riesgo de mercado","Delegar el riesgo al departamento de auditoría"],
+ e:"El mito: riesgo = cumplimiento, en silos, solo pérdida. La realidad ERM: integración estratégica, optimizar la relación riesgo-rendimiento.", f:"Sesión 1 – Paradigma ERM y GRC; Hull cap. 27"},
+{s:"s1", q:"¿Cómo evolucionó el rol del CRO (Chief Risk Officer)?",
+ o:["De “policía” reactivo enfocado en límites a estratega que traduce riesgos en decisiones de negocio","De estratega a auditor externo","De gerente comercial a contador","No ha cambiado; sigue siendo solo cuantitativo"],
+ e:"Nueva ecuación: Risk Management = optimización de capital + ventaja estratégica competitiva.", f:"Sesión 1 – Evolución del CRO"},
+
+/* ---------- SESIÓN 2 ---------- */
+{s:"s2", q:"Bajo Basilea III, ¿cuál es el mínimo de capital Tier 1 ordinario (equity) sobre activos ponderados por riesgo, sin colchones?",
+ o:["4,5%","2%","8%","10,5%"],
+ e:"Mínimos de Basilea III: Tier 1 equity 4,5%, Tier 1 total 6%, capital total 8% de los activos ponderados por riesgo (Basilea I exigía 2% de equity).", f:"Hull cap. 16 – Basilea III"},
+{s:"s2", q:"¿Qué es el colchón de conservación de capital de Basilea III?",
+ o:["2,5% adicional de capital ordinario en tiempos normales, que puede usarse en épocas de estrés","Un fondo de seguro de depósitos","Un límite de apalancamiento de 3%","El capital para riesgo operacional"],
+ e:"Con el colchón, el Tier 1 equity exigido en tiempos normales sube a 7%, el Tier 1 total a 8,5% y el capital total a 10,5%.", f:"Hull cap. 16"},
+{s:"s2", q:"¿Qué mide el ratio de apalancamiento (leverage ratio) de Basilea III?",
+ o:["Capital Tier 1 sobre exposición total sin ponderar por riesgo; mínimo 3%","Activos líquidos sobre salidas de 30 días","Pasivos sobre patrimonio con ponderación por riesgo","Rendimiento sobre activos"],
+ e:"Es un complemento sin ponderación por riesgo para evitar que los bancos reduzcan capital con modelos que subestiman el riesgo.", f:"Hull cap. 16"},
+{s:"s2", q:"¿Qué evalúa el LCR (Liquidity Coverage Ratio)?",
+ o:["Si los activos líquidos de alta calidad cubren las salidas netas de efectivo de 30 días de estrés; debe ser ≥ 100%","La rentabilidad de la cartera de crédito","El financiamiento estable a un año","El capital frente al riesgo de mercado"],
+ e:"LCR = activos líquidos de alta calidad / salidas netas en 30 días de estrés (rebaja de calificación, pérdida parcial de depósitos, pérdida del fondeo mayorista…).", f:"Hull cap. 16"},
+{s:"s2", q:"¿En qué se diferencia el NSFR del LCR?",
+ o:["El NSFR mira el financiamiento estable en un horizonte de un año; el LCR, la supervivencia a 30 días de estrés","El NSFR mide riesgo de mercado","El NSFR solo aplica a aseguradoras","No hay diferencia"],
+ e:"NSFR = financiamiento estable disponible / financiamiento estable requerido ≥ 100%. Busca evitar descalces estructurales de plazo.", f:"Hull cap. 16"},
+{s:"s2", q:"¿Cuál es el cambio central de IFRS 9 en provisiones de crédito?",
+ o:["Pasa de un modelo de pérdida incurrida a uno de pérdida crediticia esperada, con provisiones anticipadas","Elimina la obligación de provisionar","Obliga a usar el VaR para provisiones","Solo cambia la presentación de los estados financieros"],
+ e:"Con IFRS 9 se provisiona antes de que ocurra la pérdida: 12 meses de pérdida esperada para créditos sanos y pérdida de toda la vida cuando el riesgo aumentó significativamente o hay deterioro.", f:"Sílabo Sesión 2 – IFRS 9"},
+{s:"s2", q:"En IFRS 9, un crédito cuyo riesgo aumentó significativamente desde su otorgamiento (sin estar en default) debe provisionar:",
+ o:["La pérdida esperada de toda la vida del crédito (etapa 2)","La pérdida esperada de 12 meses","Nada hasta que entre en mora","El 100% del saldo"],
+ e:"Etapa 1: crédito sano → 12 meses. Etapa 2: aumento significativo del riesgo → toda la vida. Etapa 3: deteriorado → toda la vida, con intereses sobre el saldo neto.", f:"Sílabo Sesión 2 – IFRS 9"},
+{s:"s2", q:"¿Qué prohíbe la regla Volcker de la ley Dodd-Frank?",
+ o:["Que los bancos hagan trading propietario y limita sus inversiones en hedge funds y private equity","Que los bancos otorguen hipotecas","El uso de derivados para cobertura","Que los bancos tengan más de 3% de apalancamiento"],
+ e:"La idea: los bancos no deberían especular con depósitos asegurados. Es difícil de aplicar porque cuesta distinguir cobertura de especulación.", f:"Hull cap. 16 – Dodd-Frank"},
+{s:"s2", q:"Además de la regla Volcker, ¿qué introdujo Dodd-Frank?",
+ o:["Un consejo (FSOC) para vigilar el riesgo sistémico, “living wills” para entidades sistémicas y compensación central de derivados estandarizados","La creación del euro","Los acuerdos de Basilea I","La prohibición total de derivados"],
+ e:"También exige que los originadores de productos titularizados retengan 5% del riesgo (“skin in the game”) y creó un repositorio de operaciones con derivados.", f:"Hull cap. 16 – Dodd-Frank"},
+{s:"s2", q:"¿Por qué Dodd-Frank exige que el originador de una titularización retenga 5% de los activos?",
+ o:["Para alinear incentivos: si conserva parte del riesgo, tiene motivos para originar créditos de calidad","Para aumentar la liquidez del mercado","Para reducir impuestos","Para cumplir el LCR"],
+ e:"En 2008 los originadores vendían todo el riesgo, lo que debilitó los estándares de crédito (“originar para distribuir”).", f:"Hull cap. 6 y 16"},
+{s:"s2", q:"En el framework LILAC de cultura de riesgo, ¿qué significan las letras?",
+ o:["Leadership, Involvement, Learning, Accountability, Communication","Liquidity, Interest, Leverage, Assets, Capital","Limits, Indicators, Losses, Audit, Compliance","Legal, Insurance, Liquidity, Audit, Credit"],
+ e:"Liderazgo, involucramiento, aprendizaje, responsabilidad y comunicación: los pilares del “templo de resiliencia organizacional” sobre el apetito de riesgo.", f:"Sesión 1 – Paradigma ERM y GRC"},
+{s:"s2", q:"¿Qué es el apetito de riesgo?",
+ o:["El nivel y tipo de riesgo que la organización está dispuesta a aceptar para cumplir su estrategia","La máxima pérdida histórica","El capital regulatorio mínimo","El rendimiento exigido por los accionistas"],
+ e:"Debe definirse cuantitativamente y alinearse con la estrategia aprobada por la alta dirección.", f:"Sesión 1; Hull cap. 27"},
+{s:"s2", q:"¿Qué significa la convergencia GRC?",
+ o:["Integrar Gobierno, Riesgo y Cumplimiento en un solo enfoque coordinado","Un tipo de riesgo de crédito","Un índice bursátil","Un modelo de valoración de opciones"],
+ e:"Gobierno, gestión de riesgos y cumplimiento normativo dejan de trabajar en silos.", f:"Sesión 1 – ERM y GRC"},
+{s:"s2", q:"Los “activos varados” (stranded assets) son un ejemplo de:",
+ o:["Riesgo de transición climática: activos que pierden valor por cambios regulatorios o tecnológicos hacia una economía baja en carbono","Riesgo de liquidez de fondeo","Riesgo operativo por fraude","Riesgo de tipo de cambio"],
+ e:"Junto con el riesgo físico (desastres, clima extremo), el riesgo de transición es parte de los riesgos ESG y climáticos.", f:"Sesión 1 – Megatendencias"},
+
+/* ---------- SESIÓN 3 ---------- */
+{s:"s3", q:"¿Qué mide la desviación estándar de los rendimientos de una acción?",
+ o:["El riesgo total: qué tan dispersos están sus rendimientos alrededor del promedio","Solo el riesgo de mercado (sistemático)","El rendimiento que debería exigirse a la acción","La probabilidad de perder dinero"],
+ e:"No distingue si la variación viene del mercado o de la empresa. La parte que se debe al mercado es la que mide la beta.", f:"Markowitz; Alonso & Berggrun cap. 3"},
+{s:"s3", q:"Al agregar más empresas a un portafolio, ¿qué riesgo se reduce con la diversificación?",
+ o:["El riesgo propio de cada empresa (no sistemático)","El riesgo de mercado (sistemático)","Ambos por igual","Ninguno; solo aumenta el rendimiento"],
+ e:"Lo que le pasa a una empresa se compensa con lo que les pasa a las demás. El riesgo de mercado afecta a todas y no desaparece.", f:"Sesión 3 – Diversificación"},
+{s:"s3", q:"Dos activos tienen covarianza negativa. ¿Qué pasa con la varianza de un portafolio que los combina?",
+ o:["Puede ser menor que la de cada activo por separado, porque sus movimientos se compensan","Es mayor que la suma de las varianzas","Es siempre cero","No cambia"],
+ e:"En σp² = w₁²σ₁² + w₂²σ₂² + 2w₁w₂Cov, una covarianza negativa resta.", f:"Markowitz"},
+{s:"s3", q:"El índice de Sharpe se calcula como:",
+ o:["(Rp − Rf) / σp","Rp / σp","(Rp − Rf) / β","Rf + β(Rm − Rf)"],
+ e:"Rendimiento extra sobre la tasa libre de riesgo por unidad de riesgo total. Dividir para la beta es el índice de Treynor; la última opción es el CAPM.", f:"Sesión 3 – Inversor tranquilo; Alonso & Berggrun cap. 9"},
+{s:"s3", q:"¿Qué representa la frontera eficiente?",
+ o:["Los portafolios con el mayor rendimiento esperado para cada nivel de riesgo","Todas las combinaciones posibles de pesos","Las empresas con beta mayor a 1","La recta entre la tasa libre de riesgo y el mercado"],
+ e:"Debajo de la frontera los portafolios son ineficientes. La recta que sale de Rf (CML) la toca en el portafolio de máximo Sharpe.", f:"Markowitz (1952); Alonso & Berggrun cap. 3"},
+{s:"s3", q:"Con un activo libre de riesgo disponible, ¿qué pasa con los portafolios de la frontera eficiente distintos al de tangencia (M)?",
+ o:["Se vuelven ineficientes: combinar M con el activo libre de riesgo (la CML) da más rendimiento por el mismo riesgo","Siguen siendo los mejores","Desaparecen del mercado","Se convierten en activos libres de riesgo"],
+ e:"Todos los inversionistas combinarían M con Rf según su aversión al riesgo (teorema de separación).", f:"Alonso & Berggrun cap. 3"},
+{s:"s3", q:"Un inversionista cree que sus análisis son mejores que los del mercado y concentra todo en pocas acciones. ¿Qué sesgo muestra?",
+ o:["Exceso de confianza","Aversión a la pérdida","Anclaje","Sesgo retrospectivo"],
+ e:"El sesgo de confianza lleva a sobreestimar nuestras capacidades y a diversificar poco.", f:"Sesión 3 – Sesgos del inversor"},
+{s:"s3", q:"Un inversionista mantiene una acción que cae porque “no quiere realizar la pérdida”, pero vende rápido las que suben. ¿Qué sesgo es?",
+ o:["Aversión a la pérdida","Efecto manada","Exceso de confianza","Sesgo de disponibilidad"],
+ e:"Las pérdidas duelen más que el placer de ganancias equivalentes, lo que lleva a mantener perdedoras demasiado tiempo.", f:"Sesión 3 – Sesgos"},
+{s:"s3", q:"“Compré a $100 y no vendo hasta que vuelva a $100”, aunque la empresa haya cambiado. ¿Qué sesgo es?",
+ o:["Anclaje","Efecto manada","Sesgo retrospectivo","Exceso de diversificación"],
+ e:"El anclaje es aferrarse a un valor inicial irrelevante para la decisión actual.", f:"Sesión 3 – Sesgos"},
+{s:"s3", q:"Después de una caída, alguien dice “yo sabía que iba a pasar”. ¿Qué sesgo es?",
+ o:["Sesgo retrospectivo","Anclaje","Aversión a la pérdida","Efecto manada"],
+ e:"Tras conocer el resultado, creemos que era predecible; eso alimenta el exceso de confianza.", f:"Sesión 3 – Sesgos"},
+{s:"s3", q:"Según la hipótesis de mercados eficientes en su forma débil:",
+ o:["Los precios ya reflejan toda la información histórica de precios, así que el análisis técnico no da ganancias extraordinarias","Los precios reflejan incluso la información privilegiada","Los precios no reflejan ninguna información","El análisis fundamental siempre gana al mercado"],
+ e:"Débil: información histórica. Semifuerte: toda la información pública. Fuerte: también la privada.", f:"Sesión 3 – Teoría de la bolsa"},
+{s:"s3", q:"¿Qué efecto tiene invertir con apalancamiento?",
+ o:["Amplifica tanto las ganancias como las pérdidas y aumenta la volatilidad","Elimina el riesgo de mercado","Reduce la volatilidad","Solo amplifica las ganancias"],
+ e:"A mayor apalancamiento, mayor volatilidad; la recomendación del inversor tranquilo es no usarlo o usarlo con moderación.", f:"Sesión 3 – Inversión apalancada"},
+{s:"s3", q:"¿Por qué los modelos cuantitativos tradicionales fallaron en momentos de pánico (LTCM, 2008)?",
+ o:["Ignoraban las colas pesadas: los eventos extremos ocurren más seguido de lo que predice la normal","Porque usaban datos demasiado recientes","Porque no consideraban la tasa libre de riesgo","Porque calculaban la beta mal"],
+ e:"Reflexión de clase: no fallaron las herramientas, falló su aplicación y el exceso de confianza en los modelos.", f:"Sesión 1 – Fronteras difusas"},
+
+/* ---------- SESIÓN 4 ---------- */
+{s:"s4", q:"¿Cómo se calcula la beta de un activo?",
+ o:["Cov(Ri, Rm) / Var(Rm)","Var(Ri) / Var(Rm)","Cov(Ri, Rm) / σi","σi / σm"],
+ e:"Mide la sensibilidad del activo al mercado. En la práctica es la pendiente de una regresión de los rendimientos del activo contra los del mercado.", f:"Alonso & Berggrun cap. 3"},
+{s:"s4", q:"Una acción tiene beta 1,5. Si el mercado cae 10%, ¿qué se espera?",
+ o:["Que caiga alrededor de 15%","Que caiga alrededor de 6,7%","Que suba 15%","Que caiga exactamente 10%"],
+ e:"1,5 × (−10%) = −15%. Amplifica los movimientos del mercado.", f:"Sesión 4 – Beta"},
+{s:"s4", q:"¿Qué beta tienen el activo libre de riesgo y el portafolio de mercado?",
+ o:["0 y 1","1 y 0","0 y 0","1 y 1"],
+ e:"El activo libre de riesgo no covaría con el mercado (β = 0); el mercado covaría perfectamente consigo mismo (β = 1).", f:"Alonso & Berggrun cap. 3"},
+{s:"s4", q:"¿Cómo se calcula la beta de un portafolio?",
+ o:["Promedio ponderado de las betas: βp = Σ wᵢβᵢ","Con la fórmula de varianza con covarianzas","Es la beta más alta del portafolio","Es siempre 1"],
+ e:"A diferencia de la varianza, la beta del portafolio es lineal en los pesos.", f:"Sesión 4"},
+{s:"s4", q:"Según el CAPM, ¿cuál es la medida de riesgo relevante para un activo individual?",
+ o:["Su covarianza con el portafolio de mercado (su beta)","Su propia varianza","Su rendimiento promedio","Su capitalización de mercado"],
+ e:"La diversificación elimina el efecto de la varianza propia; el mercado solo paga por el riesgo que no se puede diversificar.", f:"Alonso & Berggrun cap. 3"},
+{s:"s4", q:"Tasa libre de riesgo 4%, mercado 10%, beta 1,2. ¿Qué rendimiento exige el CAPM?",
+ o:["11,2%","12%","16%","7,2%"],
+ e:"4% + 1,2 × (10% − 4%) = 11,2%. La beta multiplica la prima de mercado, no el rendimiento total del mercado.", f:"CAPM"},
+{s:"s4", q:"La acción del ejemplo anterior (CAPM 11,2%) rindió 14%. ¿Qué indica?",
+ o:["Alfa de Jensen de +2,8%: rindió más de lo que exige su riesgo de mercado","Alfa de −2,8%","Que su beta es 1,4","Que el CAPM está mal calculado"],
+ e:"Alfa = real − CAPM. En la Línea del Mercado de Valores, la acción queda por encima de la línea.", f:"Alonso & Berggrun cap. 9"},
+{s:"s4", q:"¿Qué diferencia hay entre la SML (Línea del Mercado de Valores) y la CML (Línea del Mercado de Capitales)?",
+ o:["La SML relaciona rendimiento con beta para cualquier activo; la CML relaciona rendimiento con desviación estándar para portafolios eficientes","Son la misma línea","La CML usa beta y la SML desviación","La SML solo aplica a bonos"],
+ e:"SML: E[R] = Rf + β(E[Rm] − Rf). CML: E[Rp] = Rf + [(E[Rm] − Rf)/σm] × σp.", f:"Alonso & Berggrun cap. 3"},
+{s:"s4", q:"Un activo con beta 2 debería rendir 15% según la SML, pero rinde 20%. En equilibrio, ¿qué pasa?",
+ o:["Los inversionistas lo compran, su precio sube y su rendimiento baja hasta 15%","Los inversionistas lo venden y su rendimiento sube","Su beta cambia a 3","Nada; puede seguir rindiendo 20% para siempre"],
+ e:"Está infravalorado. La compra presiona su precio hacia arriba hasta que su rendimiento sea compatible con su riesgo.", f:"Alonso & Berggrun cap. 3 (Recuadro 3.1)"},
+{s:"s4", q:"¿Cuál de estos NO es un supuesto del CAPM?",
+ o:["Los inversionistas tienen expectativas distintas sobre medias y varianzas","Se puede prestar y pedir prestado a la tasa libre de riesgo","No hay costos de transacción ni impuestos","Los inversionistas son precio-aceptantes"],
+ e:"El CAPM supone expectativas homogéneas: todos estiman las mismas medias, varianzas y covarianzas.", f:"Alonso & Berggrun cap. 3"},
+{s:"s4", q:"Al estimar el CAPM por regresión de Ecopetrol contra el IGBC se obtuvo R² = 31,66%. ¿Qué significa?",
+ o:["El 31,66% de la variabilidad de los retornos en exceso de Ecopetrol se explica por el mercado; el resto es riesgo propio","La beta es 0,3166","El alfa es 31,66%","Ecopetrol rinde 31,66% anual"],
+ e:"El R² muestra qué parte del riesgo es sistemático. La beta estimada fue 0,7125 y significativa; el intercepto (alfa) no fue distinto de cero.", f:"Alonso & Berggrun cap. 3"},
+{s:"s4", q:"El modelo de tres factores de Fama y French agrega al mercado:",
+ o:["El tamaño de la empresa y la razón valor en libros / valor de mercado (B/M)","La inflación y el PIB","La beta y el alfa","La liquidez y el apalancamiento"],
+ e:"Las empresas pequeñas y las de B/M alto tienden a rendir más, como compensación por riesgos que el CAPM no captura.", f:"Alonso & Berggrun cap. 3"},
+{s:"s4", q:"¿Cuándo es más apropiado el índice de Treynor que el de Sharpe?",
+ o:["Cuando el portafolio es una parte de una cartera bien diversificada, porque solo importa el riesgo sistemático","Cuando el portafolio es toda la riqueza del inversionista","Cuando no se conoce la beta","Cuando la tasa libre de riesgo es cero"],
+ e:"Treynor = (Rp − Rf)/β. Sharpe usa el riesgo total (σ), más adecuado si el portafolio es todo lo que tiene el inversionista.", f:"Alonso & Berggrun cap. 9"},
+
+/* ---------- SESIÓN 5 ---------- */
+{s:"s5", q:"“El VaR mensual al 95% de mi portafolio es $3.000.” ¿Qué significa?",
+ o:["En 95 de cada 100 meses no pierdo más de $3.000; en el peor 5% la pérdida es de $3.000 o más","Voy a perder $3.000 cada mes","La pérdida máxima posible es $3.000","Hay 95% de probabilidad de perder $3.000"],
+ e:"El VaR es un percentil de la distribución de pérdidas, no la pérdida máxima posible.", f:"Hull cap. 12; Alonso & Berggrun cap. 5"},
+{s:"s5", q:"¿Qué dos parámetros hay que definir siempre para calcular un VaR?",
+ o:["El horizonte de tiempo y el nivel de confianza","La beta y la tasa libre de riesgo","El precio y el volumen","La covarianza y la correlación"],
+ e:"El horizonte depende del uso (horas para una mesa de dinero, hasta un año para un fondo de pensiones). La confianza suele ser 99% para reguladores y 95% para control interno.", f:"Alonso & Berggrun cap. 5"},
+{s:"s5", q:"Un portafolio de $100M tiene rendimiento esperado anual de 15% y desviación de 20%. Con el método normal, ¿cuál es el VaR anual al 99%?",
+ o:["$31,53M","$46,52M","$20M","$15M"],
+ e:"Valor de corte = 100 × (1 + 0,15 − 2,326 × 0,20) = 68,47. VaR = 100 − 68,47 = 31,53. Es el ejemplo del libro.", f:"Alonso & Berggrun cap. 5.1.1"},
+{s:"s5", q:"¿En qué se diferencia el VaR histórico del paramétrico?",
+ o:["El histórico no supone una distribución: usa los rendimientos que realmente ocurrieron; el paramétrico supone una (normalmente la normal)","El histórico usa la beta","El paramétrico no necesita datos","Son idénticos"],
+ e:"Paramétrico: se estiman parámetros (media, varianza). No paramétrico (simulación histórica): los datos “cuentan” qué distribución siguen.", f:"Alonso & Berggrun cap. 5; Hull cap. 13–14"},
+{s:"s5", q:"En una simulación histórica con 500 escenarios, ¿cuál es el VaR al 99%?",
+ o:["La quinta peor pérdida","La peor pérdida","La décima peor pérdida","La pérdida promedio"],
+ e:"El 1% de 500 escenarios son 5: el VaR al 99% es la quinta peor pérdida.", f:"Hull cap. 13"},
+{s:"s5", q:"¿Cuál es una desventaja del VaR histórico?",
+ o:["Supone que el pasado representa el futuro: depende mucho de la ventana de datos elegida","Requiere suponer normalidad","No se puede calcular en Excel","Siempre da un VaR mayor que el paramétrico"],
+ e:"Si la ventana no incluye periodos de estrés, el VaR puede subestimar el riesgo. Por eso existe el VaR estresado.", f:"Hull cap. 13"},
+{s:"s5", q:"Si el VaR a 1 día es $1M, ¿cuál es el VaR a 10 días con la regla de la raíz del tiempo?",
+ o:["Aproximadamente $3,16M (√10 × 1M)","$10M","$1M","$0,32M"],
+ e:"Suponiendo rendimientos independientes con media cero, la desviación crece con la raíz del tiempo. Basilea permitía usar √10 × VaR de 1 día.", f:"Hull cap. 15"},
+{s:"s5", q:"Bajo la enmienda de Basilea de 1996 (modelos internos), ¿con qué parámetros se calculaba el VaR de mercado?",
+ o:["Horizonte de 10 días y 99% de confianza","1 día y 95%","1 año y 99,9%","30 días y 97,5%"],
+ e:"El requerimiento es max(VaR de ayer, mc × VaR promedio de 60 días) + cargo por riesgo específico, con mc ≥ 3.", f:"Hull cap. 15"},
+{s:"s5", q:"En el backtesting de Basilea (250 días, VaR 99%), ¿qué pasa si hay 10 o más excepciones?",
+ o:["El multiplicador del capital sube a 4 (zona roja)","No pasa nada","El banco debe cerrar","El multiplicador baja a 2"],
+ e:"Con menos de 5 excepciones el multiplicador es 3. Con 5 a 9, sube gradualmente (3,4 a 3,85). Con 10 o más, se fija en 4.", f:"Hull cap. 15"},
+{s:"s5", q:"Si el VaR diario al 99% está bien calibrado, ¿cuántas excepciones se esperan en 250 días?",
+ o:["Alrededor de 2,5","Ninguna","Alrededor de 25","Alrededor de 12,5"],
+ e:"1% × 250 = 2,5 días en que la pérdida supera el VaR.", f:"Hull cap. 12 – Backtesting"},
+{s:"s5", q:"¿Qué es el VaR estresado (Basilea 2.5)?",
+ o:["Un VaR calculado con datos de un periodo de 250 días de estrés fuerte, en lugar de los datos más recientes","El VaR multiplicado por 3","El VaR calculado al 50% de confianza","El VaR de los activos ilíquidos"],
+ e:"Busca que el capital no baje en épocas tranquilas, cuando la volatilidad reciente es baja.", f:"Hull cap. 13 y 16"},
+{s:"s5", q:"¿Qué agrega el CVaR o Expected Shortfall frente al VaR?",
+ o:["Mide la pérdida promedio dentro del peor x% de los escenarios","Usa 99% en lugar de 95%","Mide la ganancia potencial","Es el VaR anualizado"],
+ e:"El VaR dice dónde empieza la cola mala; el ES dice qué tan mala es en promedio.", f:"Hull cap. 12"},
+{s:"s5", q:"¿Por qué el Expected Shortfall es una medida “coherente” y el VaR no?",
+ o:["El ES siempre es subaditivo; el VaR puede violar la subaditividad (diversificar puede “aumentar” el VaR)","El VaR no se puede calcular con datos históricos","El ES no depende del nivel de confianza","El VaR siempre es mayor que el ES"],
+ e:"Subaditividad: el riesgo de dos portafolios juntos no debería ser mayor que la suma de sus riesgos. Hull muestra un ejemplo de dos proyectos donde el VaR conjunto supera la suma de los VaR individuales.", f:"Hull cap. 12 – Medidas coherentes"},
+{s:"s5", q:"La Revisión Fundamental de la Cartera de Negociación (FRTB) de Basilea reemplaza el VaR al 99% por:",
+ o:["Expected Shortfall al 97,5%","VaR al 99,9%","La desviación estándar","El índice de Sharpe"],
+ e:"Bajo normalidad ambos son casi iguales (2,326σ vs 2,338σ), pero con colas gruesas el ES al 97,5% puede ser bastante mayor.", f:"Hull cap. 17"},
+{s:"s5", q:"Una prueba de normalidad rechaza que los rendimientos sean normales (colas gruesas). ¿Qué implica para el VaR paramétrico normal?",
+ o:["Probablemente subestima las pérdidas extremas; conviene el VaR histórico o Monte Carlo con datos históricos","Que sobreestima las pérdidas","Nada","Que hay que usar la beta"],
+ e:"Los rendimientos financieros suelen ser leptocúrticos: más probabilidad en las colas que la normal.", f:"Alonso & Berggrun caps. 2 y 4"},
+{s:"s5", q:"Una distribución con curtosis mayor a 3 se llama:",
+ o:["Leptocúrtica: colas más pesadas y pico más alto que la normal","Platicúrtica","Mesocúrtica","Simétrica"],
+ e:"Es un hecho estilizado de los rendimientos financieros: más eventos extremos de los que predice la normal.", f:"Alonso & Berggrun cap. 2"},
+{s:"s5", q:"¿Qué hace el backtesting de un modelo de VaR?",
+ o:["Compara las pérdidas reales con el VaR estimado para ver si las excepciones ocurren con la frecuencia esperada","Recalcula la beta","Optimiza los pesos del portafolio","Calcula el VaR del próximo año"],
+ e:"Si las excepciones son demasiadas, el modelo subestima el riesgo; si son muy pocas, lo sobreestima. Una prueba formal es la de Kupiec.", f:"Hull cap. 12; Alonso & Berggrun cap. 7"},
+
+/* ---------- SESIÓN 6 ---------- */
+{s:"s6", q:"¿Qué es la LGD (Loss Given Default)?",
+ o:["El porcentaje de la exposición que se pierde si el deudor incumple: 1 − tasa de recuperación","La probabilidad de incumplimiento","El monto total prestado","La tasa de interés del préstamo"],
+ e:"Si se recupera 40% de lo adeudado, la LGD es 60%.", f:"Hull cap. 19"},
+{s:"s6", q:"¿Qué diferencia hay entre credit scoring y rating crediticio?",
+ o:["El scoring es un puntaje estadístico (muy usado para personas y pymes); el rating es una calificación de agencias o interna (AAA, BB…) para empresas y emisiones","Son exactamente lo mismo","El rating solo aplica a personas","El scoring lo emiten las calificadoras internacionales"],
+ e:"Ambos sirven para estimar la probabilidad de default y decidir límites, precio y garantías.", f:"Sílabo Sesión 6; Hull cap. 19"},
+{s:"s6", q:"En gestión de crédito, ¿qué cubren las provisiones y qué cubre el capital?",
+ o:["Las provisiones cubren la pérdida esperada; el capital, la pérdida inesperada","Las provisiones cubren la inesperada y el capital la esperada","Ambos cubren solo la pérdida esperada","El capital cubre el riesgo operativo únicamente"],
+ e:"La pérdida esperada es un costo del negocio (se provisiona); el capital es el colchón para pérdidas mayores a lo esperado.", f:"Hull cap. 21 y 26"},
+{s:"s6", q:"Según Basilea, ¿qué incluye el riesgo operacional?",
+ o:["Pérdidas por procesos internos, personas o sistemas inadecuados o fallidos, o por eventos externos (incluye el riesgo legal)","Pérdidas por movimientos de tasas de interés","Pérdidas por impago de clientes","Pérdidas por decisiones estratégicas equivocadas"],
+ e:"La definición de Basilea incluye el riesgo legal, pero excluye el estratégico y el reputacional.", f:"Hull cap. 23"},
+{s:"s6", q:"¿Cuál es la diferencia entre iliquidez e insolvencia?",
+ o:["Iliquidez: no tener efectivo para pagar a tiempo aunque los activos superen a los pasivos. Insolvencia: los pasivos superan a los activos","Son lo mismo","La insolvencia es temporal y la iliquidez permanente","La iliquidez solo afecta a empresas no financieras"],
+ e:"Una iliquidez mal gestionada puede volverse insolvencia si hay que vender activos con grandes descuentos.", f:"Sesión 1; Hull cap. 24"},
+{s:"s6", q:"Un banco tiene USD 120M en activos líquidos de alta calidad y salidas netas estimadas de USD 100M en 30 días de estrés. ¿Cumple el LCR?",
+ o:["Sí: LCR = 120%, mayor al 100% exigido","No: el LCR mínimo es 150%","No se puede saber sin el NSFR","No: el LCR debe ser menor a 100%"],
+ e:"LCR = 120 / 100 = 120% ≥ 100%.", f:"Hull cap. 16"},
+{s:"s6", q:"¿Por qué la concentración de depósitos es un KRI clave de liquidez?",
+ o:["Porque si pocos depositantes grandes retiran sus fondos a la vez, el banco puede quedarse sin efectivo rápidamente","Porque aumenta el rendimiento del banco","Porque reduce el riesgo de mercado","Porque elimina la necesidad del LCR"],
+ e:"Fue una de las vulnerabilidades de SVB: depósitos concentrados y en gran parte no asegurados.", f:"Sesión 1 – Señales tempranas"},
+
+/* ---------- SESIÓN 7 ---------- */
+{s:"s7", q:"Al comparar un modelo determinista con un Monte Carlo paramétrico del mismo portafolio, ¿qué se espera?",
+ o:["Un valor final promedio muy parecido, pero el Monte Carlo además muestra la dispersión (el riesgo)","El Monte Carlo da un promedio mucho mayor","El determinista muestra más riesgo","Dan el mismo histograma"],
+ e:"Con meses independientes, el valor esperado compuesto es (1 + Kp)ⁿ, el mismo resultado determinista. El Monte Carlo agrega percentiles, probabilidad de pérdida y VaR.", f:"Ejercicio de clase (ModelRisk)"},
+{s:"s7", q:"¿Cuál es el orden correcto de una simulación Monte Carlo?",
+ o:["Definir el modelo → asignar distribuciones a las variables inciertas → generar miles de escenarios → analizar la distribución de resultados","Calcular el promedio → multiplicar por 12 → reportar","Elegir el mejor escenario → descartar los demás","Estimar la beta → aplicar el CAPM"],
+ e:"Es lo que hacen ModelRisk (@VoseNormal) y XLRisk (RiskNormal): reemplazar valores fijos por distribuciones y repetir el cálculo muchas veces.", f:"Sesión 7 – Monte Carlo"},
+{s:"s7", q:"¿Qué pasa con la precisión de un Monte Carlo al aumentar el número de simulaciones?",
+ o:["Aumenta: el error de muestreo baja aproximadamente en proporción a 1/√N","No cambia","Empeora","Solo cambia el promedio, no los percentiles"],
+ e:"Pasar de 1.000 a 10.000 simulaciones reduce el error de estimación en un factor de ~3,2.", f:"Hull cap. 14"},
+{s:"s7", q:"¿Para qué sirve fijar una semilla (seed) en una simulación?",
+ o:["Para que los números aleatorios y los resultados se puedan reproducir exactamente","Para que la simulación sea más precisa","Para eliminar los valores extremos","Para que los resultados sean normales"],
+ e:"Con la misma semilla, otra persona obtiene exactamente los mismos escenarios.", f:"Sesión 7"},
+{s:"s7", q:"¿Qué ventaja tiene el Monte Carlo histórico (bootstrap) sobre el paramétrico?",
+ o:["No supone normalidad: remuestrea los rendimientos reales, así que conserva sus colas y asimetrías","Necesita menos datos","Siempre da un VaR menor","No depende del pasado"],
+ e:"Su supuesto es que los rendimientos pasados representan lo que puede ocurrir, y que los meses son independientes entre sí.", f:"Sesión 7; Hull cap. 13"},
+{s:"s7", q:"¿Qué es el riesgo de modelo (model risk)?",
+ o:["El riesgo de pérdidas por usar un modelo equivocado, mal implementado o aplicado fuera de sus supuestos","El riesgo de que un modelo de negocio fracase","El riesgo de mercado de los derivados","El riesgo de que un empleado renuncie"],
+ e:"Ejemplos: suponer normalidad cuando hay colas pesadas, o confiar ciegamente en un modelo de VaR. “Los modelos son mapas, pero no el territorio.”", f:"Hull cap. 25; Sesión 1 – Reflexión final"},
+{s:"s7", q:"En el movimiento browniano geométrico, que se usa para simular precios, ¿qué propiedad tiene la trayectoria del precio?",
+ o:["Es continua, errática y nunca baja de cero","Siempre crece en línea recta","Puede volverse negativa","Tiene saltos frecuentes"],
+ e:"Supone cambios proporcionales al precio con volatilidad constante (precios log-normales). Es la base de Black-Scholes.", f:"Alonso & Berggrun cap. 4; presentación Inversor tranquilo"},
+{s:"s7", q:"En un Monte Carlo a 12 meses, la mediana del valor final queda un poco por debajo del valor determinista. ¿Por qué?",
+ o:["Porque la volatilidad reduce el rendimiento compuesto típico (volatility drag), aunque la media se mantenga","Porque la simulación tiene un error","Porque el determinista incluye dividendos","Porque la normal es asimétrica"],
+ e:"Perder 10% y luego ganar 10% deja 0,99 del capital: la variabilidad “resta” al compuesto. La media se conserva, pero la distribución del valor final es asimétrica.", f:"Ejercicio de clase"}
+];
+
+/* =====================================================================
+   3. GENERADORES NUMÉRICOS (datos distintos en cada intento)
+   ===================================================================== */
+const rnd = (a, b, step) => { const n = Math.round((b - a) / step); return +(a + step * Math.floor(Math.random() * (n + 1))).toFixed(6); };
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const pct = (x, d = 2) => (x * 100).toLocaleString("es-EC", {minimumFractionDigits: d, maximumFractionDigits: d}) + "%";
+const num = (x, d = 2) => x.toLocaleString("es-EC", {minimumFractionDigits: d, maximumFractionDigits: d});
+const usd = (x, d = 0) => "$" + x.toLocaleString("es-EC", {minimumFractionDigits: d, maximumFractionDigits: d});
+const Z = {"95%": 1.645, "99%": 2.326, "97,5%": 1.960, "90%": 1.282};
+
+// Garantiza 4 opciones distintas al formatear
+function opciones(correcta, distractores, fmt) {
+  const vistos = new Set([fmt(correcta)]); const out = [fmt(correcta)];
+  for (const d of distractores) { const t = fmt(d); if (!vistos.has(t)) { vistos.add(t); out.push(t); } if (out.length === 4) break; }
+  const paso = Math.abs(correcta) > 1e-9 ? Math.abs(correcta) * 0.17 : 0.01;
+  let k = 1; while (out.length < 4 && k < 200) { const t = fmt(correcta + paso * Math.ceil(k / 2) * (k % 2 ? 1 : -1)); if (!vistos.has(t)) { vistos.add(t); out.push(t); } k++; }
+  return out;
+}
+
+const GEN = [
+  // CAPM
+  () => { const rf = rnd(0.02, 0.06, 0.005), rm = rnd(rf + 0.03, 0.14, 0.005), b = rnd(0.4, 2.2, 0.1);
+    const c = rf + b * (rm - rf);
+    return {q: `Tasa libre de riesgo ${pct(rf,1)}, rendimiento esperado del mercado ${pct(rm,1)} y beta ${num(b,1)}. ¿Qué rendimiento exige el CAPM?`,
+      o: opciones(c, [b * rm, rf + b * rm, rm + b * (rm - rf), rf + (rm - rf) / b], v => pct(v)),
+      e: `CAPM = Rf + β(Rm − Rf) = ${pct(rf,1)} + ${num(b,1)} × (${pct(rm,1)} − ${pct(rf,1)}) = ${pct(c)}.`, f: "CAPM"}; },
+  // Alfa de Jensen
+  () => { const rf = rnd(0.02, 0.05, 0.005), rm = rnd(0.08, 0.12, 0.005), b = rnd(0.6, 1.8, 0.1), real = rnd(0.04, 0.20, 0.005);
+    const capm = rf + b * (rm - rf); let realx = Math.abs(real - capm) < 0.002 ? real + 0.015 : real; const a = realx - capm;
+    return {q: `Una acción con beta ${num(b,1)} rindió ${pct(realx,1)}. Rf = ${pct(rf,1)} y Rm = ${pct(rm,1)}. ¿Cuál es su alfa de Jensen?`,
+      o: opciones(a, [-a, realx - rm, realx - rf - (rm - rf)], v => pct(v)),
+      e: `CAPM = ${pct(rf,1)} + ${num(b,1)} × (${pct(rm,1)} − ${pct(rf,1)}) = ${pct(capm)}. Alfa = ${pct(realx,1)} − ${pct(capm)} = ${pct(a)}. ${a > 0 ? "Rinde más de lo que exige su riesgo (sobre la SML)." : "Rinde menos de lo que exige su riesgo (bajo la SML)."}`, f: "Alonso & Berggrun cap. 9"}; },
+  // Beta desde covarianza
+  () => { const sm = rnd(0.03, 0.06, 0.005), b = rnd(0.5, 2.0, 0.05), cov = b * sm * sm;
+    return {q: `La covarianza entre los rendimientos mensuales de una acción y del mercado es ${num(cov,5)}. La desviación estándar mensual del mercado es ${pct(sm,1)}. ¿Cuál es la beta?`,
+      o: opciones(b, [cov / sm, sm * sm / cov, b * sm], v => num(v, 2)),
+      e: `β = Cov(Ri, Rm) / Var(Rm) = ${num(cov,5)} / (${num(sm,3)})² = ${num(cov,5)} / ${num(sm*sm,5)} = ${num(b,2)}. Ojo: se divide para la varianza, no para la desviación.`, f: "Alonso & Berggrun cap. 3"}; },
+  // VaR paramétrico de un activo
+  () => { const V = pick([50, 100, 200, 500]) * 1000, mu = rnd(0.0, 0.02, 0.005), s = rnd(0.03, 0.09, 0.005), conf = pick(["95%", "99%"]), z = Z[conf];
+    const c = V * (z * s - mu);
+    return {q: `Una inversión de ${usd(V)} tiene rendimiento mensual esperado de ${pct(mu,1)} y desviación mensual de ${pct(s,1)}. Suponiendo normalidad, ¿cuál es el VaR mensual al ${conf}?`,
+      o: opciones(c, [V * z * s, V * (z * s + mu), V * ((conf === "95%" ? 2.326 : 1.645) * s - mu), V * s], v => usd(v)),
+      e: `Valor de corte = V₀(1 + μ − zσ). VaR = V₀(zσ − μ) = ${usd(V)} × (${num(z,3)} × ${num(s,3)} − ${num(mu,3)}) = ${usd(c)}. Con ${conf} de confianza, z = ${num(z,3)}.`, f: "Alonso & Berggrun cap. 5.1.1"}; },
+  // Raíz del tiempo
+  () => { const v1 = pick([0.5, 1, 1.5, 2, 2.5, 4]), d = pick([4, 9, 10, 16, 25]);
+    const c = v1 * Math.sqrt(d);
+    return {q: `El VaR a 1 día de un portafolio es $${num(v1,1)} millones. Con la regla de la raíz del tiempo, ¿cuál es el VaR a ${d} días?`,
+      o: opciones(c, [v1 * d, v1 * d / 2, v1 / Math.sqrt(d)], v => "$" + num(v, 2) + "M"),
+      e: `VaR(${d} días) = √${d} × VaR(1 día) = ${num(Math.sqrt(d),3)} × ${num(v1,1)} = $${num(c,2)}M. Supone rendimientos independientes con media cero.`, f: "Hull cap. 15"}; },
+  // Sharpe
+  () => { const rf = rnd(0.02, 0.05, 0.005);
+    const A = {r: rnd(0.08, 0.16, 0.005), s: rnd(0.10, 0.25, 0.01)}, B = {r: rnd(0.06, 0.14, 0.005), s: rnd(0.06, 0.20, 0.01)};
+    const sa = (A.r - rf) / A.s, sb = (B.r - rf) / B.s;
+    if (Math.abs(sa - sb) < 0.03) B.s += 0.03;
+    const sb2 = (B.r - rf) / B.s, mejorA = sa > sb2;
+    return {q: `Rf = ${pct(rf,1)}. Portafolio A: rendimiento ${pct(A.r,1)}, desviación ${pct(A.s,0)}. Portafolio B: rendimiento ${pct(B.r,1)}, desviación ${pct(B.s,0)}. ¿Cuál tiene mejor índice de Sharpe?`,
+      o: [mejorA ? `A (Sharpe ${num(sa)} vs ${num(sb2)})` : `B (Sharpe ${num(sb2)} vs ${num(sa)})`,
+          mejorA ? `B (Sharpe ${num(sb2)} vs ${num(sa)})` : `A (Sharpe ${num(sa)} vs ${num(sb2)})`,
+          `El de mayor rendimiento, sin importar el riesgo`, `Son iguales`],
+      e: `Sharpe A = (${pct(A.r,1)} − ${pct(rf,1)}) / ${pct(A.s,0)} = ${num(sa)}. Sharpe B = (${pct(B.r,1)} − ${pct(rf,1)}) / ${pct(B.s,0)} = ${num(sb2)}.`, f: "Índice de Sharpe"}; },
+  // Pérdida esperada
+  () => { const ead = pick([50, 100, 250, 400, 1000]) * 1000, pd = rnd(0.01, 0.08, 0.005), rec = rnd(0.2, 0.7, 0.05), lgd = 1 - rec;
+    const c = ead * pd * lgd;
+    return {q: `Un crédito tiene exposición de ${usd(ead)}, probabilidad de default de ${pct(pd,1)} y tasa de recuperación de ${pct(rec,0)}. ¿Cuál es la pérdida esperada?`,
+      o: opciones(c, [ead * pd * rec, ead * pd, ead * lgd], v => usd(v)),
+      e: `LGD = 1 − recuperación = ${pct(lgd,0)}. PE = EAD × PD × LGD = ${usd(ead)} × ${pct(pd,1)} × ${pct(lgd,0)} = ${usd(c)}.`, f: "Sesión 1; Hull cap. 19"}; },
+  // VaR histórico
+  () => { const [n, conf] = pick([[100, "95%"], [500, "99%"], [200, "95%"], [200, "99%"]]), a = conf === "95%" ? 0.05 : 0.01, k = Math.round(n * a);
+    const losses = []; let x = rnd(9, 14, 0.1);
+    for (let i = 0; i < Math.max(k + 3, 8); i++) { losses.push(+x.toFixed(1)); x -= rnd(0.3, 1.2, 0.1); }
+    const c = losses[k - 1];
+    return {q: `Una simulación histórica usa ${n} escenarios. Las peores pérdidas (en miles de USD), de mayor a menor, son:\n${losses.map((l,i)=>`${i+1}ª: ${num(l,1)}`).join(" · ")}\n¿Cuál es el VaR al ${conf}?`,
+      o: opciones(c, [losses[0], losses[k] ?? losses[k-2], losses[Math.min(k + 1, losses.length - 1)], losses[Math.max(k - 2, 0)]], v => num(v,1) + " mil"),
+      e: `El ${pct(a,0)} de ${n} escenarios son ${k}: el VaR al ${conf} es la ${k}ª peor pérdida = ${num(c,1)} mil (convención de Hull).`, f: "Hull cap. 13"}; },
+  // Varianza de portafolio de 2 activos
+  () => { const w = rnd(0.2, 0.8, 0.1), s1 = rnd(0.10, 0.30, 0.01), s2 = rnd(0.10, 0.30, 0.01), rho = rnd(-0.5, 0.8, 0.1);
+    const v = w*w*s1*s1 + (1-w)*(1-w)*s2*s2 + 2*w*(1-w)*rho*s1*s2, sp = Math.sqrt(v);
+    return {q: `Portafolio: ${pct(w,0)} en A (σ = ${pct(s1,0)}) y ${pct(1-w,0)} en B (σ = ${pct(s2,0)}). Correlación entre A y B: ${num(rho,1)}. ¿Cuál es la desviación del portafolio?`,
+      o: opciones(sp, [w*s1 + (1-w)*s2, Math.sqrt(w*w*s1*s1 + (1-w)*(1-w)*s2*s2), v], x => pct(x)),
+      e: `σp² = w²σA² + (1−w)²σB² + 2w(1−w)ρσAσB = ${num(v,5)} → σp = ${pct(sp)}. El promedio simple de desviaciones (${pct(w*s1+(1-w)*s2)}) solo coincide si ρ = 1.`, f: "Markowitz"}; },
+  // Backtesting
+  () => { const dias = 250, ex = pick([2, 3, 4, 5, 6, 7, 8, 9, 10, 12]);
+    const mc = ex < 5 ? 3 : ex >= 10 ? 4 : {5: 3.4, 6: 3.5, 7: 3.65, 8: 3.75, 9: 3.85}[ex];
+    const zona = ex < 5 ? "verde" : ex >= 10 ? "roja" : "amarilla";
+    return {q: `En el backtesting de Basilea (VaR diario al 99%, últimos ${dias} días) se registraron ${ex} excepciones. ¿Qué multiplicador corresponde normalmente?`,
+      o: opciones(mc, [3, 4, 3.5, 3.85, 3.4], v => num(v, 2)),
+      e: `Esperado: 1% × 250 = 2,5 excepciones. Menos de 5 → 3 (zona verde); 5 a 9 → 3,4 a 3,85 (amarilla); 10 o más → 4 (roja). Con ${ex}: zona ${zona}, multiplicador ${num(mc,2)}.`, f: "Hull cap. 15"}; },
+  // Beta de portafolio
+  () => { const w1 = rnd(0.2, 0.6, 0.1), w2 = rnd(0.1, 0.9 - w1, 0.1), w3 = +(1 - w1 - w2).toFixed(2);
+    const b1 = rnd(0.5, 1.8, 0.1), b2 = rnd(0.5, 1.8, 0.1), b3 = rnd(0.5, 1.8, 0.1), c = w1*b1 + w2*b2 + w3*b3;
+    return {q: `Un portafolio tiene ${pct(w1,0)} en una acción con β = ${num(b1,1)}, ${pct(w2,0)} en otra con β = ${num(b2,1)} y ${pct(w3,0)} en otra con β = ${num(b3,1)}. ¿Cuál es la beta del portafolio?`,
+      o: opciones(c, [(b1 + b2 + b3) / 3, Math.max(b1, b2, b3), w1*b1 + w2*b2], v => num(v, 2)),
+      e: `βp = Σ wᵢβᵢ = ${num(w1,2)}×${num(b1,1)} + ${num(w2,2)}×${num(b2,1)} + ${num(w3,2)}×${num(b3,1)} = ${num(c,2)}.`, f: "Sesión 4"}; },
+  // Capital por riesgo de mercado
+  () => { const avg = pick([2, 3, 4, 5, 6]), ayer = +(avg * rnd(0.8, 1.6, 0.1)).toFixed(1), mc = 3;
+    const c = Math.max(ayer, mc * avg);
+    return {q: `Un banco tiene un VaR a 10 días al 99% de $${num(ayer,1)}M ayer, y un promedio de los últimos 60 días de $${num(avg,0)}M. Con multiplicador 3 (sin cargo específico), ¿cuál es el capital por riesgo de mercado según Basilea 1996?`,
+      o: opciones(c, [ayer, avg, ayer * mc, ayer + avg], v => "$" + num(v, 1) + "M"),
+      e: `Capital = max(VaR de ayer; mc × VaR promedio) = max(${num(ayer,1)}; 3 × ${num(avg,0)}) = $${num(c,1)}M.`, f: "Hull cap. 15"}; }
+];
+
+/* =====================================================================
+   4. MOTOR DEL CUESTIONARIO
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+let state = null, lastWrong = [];
+
+function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
+
+function buildTopics() {
+  const counts = {}; Q.forEach(q => counts[q.s] = (counts[q.s] || 0) + 1);
+  $("topics").innerHTML = Object.entries(TOPICS).map(([k, t]) =>
+    `<label class="chk"><input type="checkbox" value="${k}" checked>
+      <span>${t.name}<small>${t.desc} · ${k === "num" ? GEN.length + " tipos de ejercicio" : (counts[k] || 0) + " preguntas"}</small></span></label>`).join("");
+  $("topics").addEventListener("change", updateAvail);
+  updateAvail();
+  const b = store("rm_best"); if (b) $("best").textContent = `Tu mejor resultado: ${b.pct}% (${b.ok}/${b.n}) el ${b.fecha}.`;
+}
+const selected = () => [...document.querySelectorAll("#topics input:checked")].map(i => i.value);
+function updateAvail() {
+  const s = selected(); const n = Q.filter(q => s.includes(q.s)).length;
+  $("avail").textContent = s.length ? `${n} preguntas conceptuales${s.includes("num") ? " + ejercicios numéricos ilimitados" : ""} disponibles.` : "Marca al menos un tema.";
+  $("start").disabled = !s.length;
+}
+
+function makeNumeric() { const g = pick(GEN)(); return {s: "num", q: g.q, o: g.o, e: g.e, f: g.f}; }
+
+function start(pool) {
+  const s = selected(), count = +$("count").value;
+  let items;
+  if (pool) items = pool.map(it => it.s === "num" ? makeNumeric() : it);
+  else {
+    const concept = shuffle(Q.filter(q => s.includes(q.s)));
+    if (s.includes("num")) {
+      const nNum = s.length === 1 ? (count === 999 ? 30 : count) : Math.max(2, Math.round(Math.min(count, concept.length + 10) * 0.25));
+      const nums = Array.from({length: nNum}, makeNumeric);
+      items = shuffle(concept.slice(0, Math.max(0, Math.min(count, concept.length + nNum) - nNum)).concat(nums));
+    } else items = concept.slice(0, Math.min(count, concept.length));
+  }
+  state = {items: items.map(it => ({...it, opts: shuffle(it.o.map((t, i) => ({t, ok: i === 0}))), ans: null})), i: 0, mode: $("mode").value};
+  $("setup").classList.add("hidden"); $("results").classList.add("hidden"); $("quiz").classList.remove("hidden");
+  render();
+}
+
+function render() {
+  const it = state.items[state.i], n = state.items.length;
+  $("prog").style.width = (state.i / n * 100) + "%";
+  $("counter").textContent = `Pregunta ${state.i + 1} de ${n}`;
+  $("tag").textContent = TOPICS[it.s].name;
+  $("prompt").textContent = it.q;
+  $("opts").innerHTML = "";
+  it.opts.forEach((o, k) => {
+    const b = document.createElement("button"); b.className = "opt"; b.textContent = o.t;
+    b.onclick = () => answer(k); $("opts").appendChild(b);
+  });
+  $("feedback").innerHTML = ""; $("next").disabled = true;
+  $("next").textContent = state.i === n - 1 ? "Ver resultados" : "Siguiente";
+  if (it.ans !== null) showAnswer();
+  window.scrollTo({top: 0, behavior: "smooth"});
+}
+
+function answer(k) {
+  const it = state.items[state.i]; if (it.ans !== null && state.mode === "practice") return;
+  it.ans = k; showAnswer();
+}
+
+function showAnswer() {
+  const it = state.items[state.i], btns = $("opts").children;
+  if (state.mode === "practice") {
+    [...btns].forEach((b, k) => { b.disabled = true; if (it.opts[k].ok) b.classList.add("ok"); else if (k === it.ans) b.classList.add("bad"); });
+    const ok = it.opts[it.ans].ok;
+    $("feedback").innerHTML = `<div class="fb ${ok ? "ok" : "bad"}"><b>${ok ? "¡Correcto!" : "No exactamente."}</b>${esc(it.e)}<div class="src">Fuente: ${esc(it.f)}</div></div>`;
+  } else {
+    [...btns].forEach((b, k) => b.classList.toggle("sel", k === it.ans));
+  }
+  $("next").disabled = false;
+}
+const esc = s => String(s).replace(/[&<>]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"}[c]));
+
+function next() { if (state.i < state.items.length - 1) { state.i++; render(); } else finish(); }
+
+function finish() {
+  const done = state.items.filter(it => it.ans !== null), n = done.length || 1;
+  const ok = done.filter(it => it.opts[it.ans].ok).length, p = Math.round(ok / n * 100);
+  $("quiz").classList.add("hidden"); $("results").classList.remove("hidden");
+  $("score").textContent = `${p}%`;
+  $("scoreTxt").textContent = `${ok} de ${done.length} respuestas correctas.`;
+  const by = {}; done.forEach(it => { by[it.s] = by[it.s] || {ok: 0, n: 0}; by[it.s].n++; if (it.opts[it.ans].ok) by[it.s].ok++; });
+  $("bySession").innerHTML = "<tr><th>Tema</th><th>Correctas</th><th>%</th></tr>" +
+    Object.entries(by).map(([k, v]) => `<tr><td>${TOPICS[k].name}</td><td>${v.ok}/${v.n}</td><td>${Math.round(v.ok / v.n * 100)}%</td></tr>`).join("");
+  lastWrong = done.filter(it => !it.opts[it.ans].ok);
+  $("retryWrong").disabled = !lastWrong.length;
+  $("review").innerHTML = done.map((it, i) => {
+    const good = it.opts.find(o => o.ok).t, mine = it.opts[it.ans].t, okk = it.opts[it.ans].ok;
+    return `<div class="rev"><div class="q">${i + 1}. ${esc(it.q)}</div>
+      <div class="a" style="color:var(${okk ? "--ok" : "--bad"})">${okk ? "✔" : "✘"} Tu respuesta: ${esc(mine)}</div>
+      ${okk ? "" : `<div class="a" style="color:var(--ok)">Correcta: ${esc(good)}</div>`}
+      <div class="a muted">${esc(it.e)}</div><div class="src">Fuente: ${esc(it.f)}</div></div>`;
+  }).join("") || "<p class='muted'>No respondiste ninguna pregunta.</p>";
+  const best = store("rm_best");
+  if (done.length >= 10 && (!best || p > best.pct)) store("rm_best", {pct: p, ok, n: done.length, fecha: new Date().toLocaleDateString("es-EC")});
+}
+
+$("all").onclick = () => { document.querySelectorAll("#topics input").forEach(i => i.checked = true); updateAvail(); };
+$("none").onclick = () => { document.querySelectorAll("#topics input").forEach(i => i.checked = false); updateAvail(); };
+$("start").onclick = () => start();
+$("next").onclick = next;
+$("quit").onclick = finish;
+$("again").onclick = () => { $("results").classList.add("hidden"); $("setup").classList.remove("hidden"); buildTopics(); };
+$("retryWrong").onclick = () => start(lastWrong.map(({opts, ans, ...rest}) => rest));
+buildTopics();
+</script>
+</body>
+</html>
